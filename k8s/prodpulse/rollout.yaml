@@ -40,7 +40,7 @@ spec:
             - name: KEY_VAULT_URL
               value: "https://kv-devsecops-dev-8dyzb1.vault.azure.net/"
             - name: ROLLOUT_MODE
-              value: "blue-green-v1"
+              value: "blue-green-v2"
           resources:
             requests:
               cpu: "100m"
