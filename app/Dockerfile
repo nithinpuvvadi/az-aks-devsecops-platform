@@ -1,4 +1,4 @@
-# Stage 1: Build virtual environment with patched packaging tools and app deps
+# Stage 1: Build virtual environment and app deps
 FROM python:3.12-slim AS builder
 
 WORKDIR /build
@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
     && pip install --no-cache-dir -r requirements.txt
 
-# Stage 2: Minimal non-root runtime image with patched OS packages
+# Stage 2: Minimal non-root runtime image with patched OS & Python packages
 FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -21,6 +21,7 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /usr/local/lib/python3.12/site-packages/setuptools* \
     && groupadd --system --gid 10001 appgroup \
     && useradd --system --uid 10001 --gid appgroup --home-dir /app --shell /sbin/nologin appuser \
     && rm -rf /var/lib/apt/lists/*
