@@ -1,5 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: prodpulse-api
   namespace: prodpulse
@@ -7,9 +7,16 @@ metadata:
     app: prodpulse-api
 spec:
   replicas: 2
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: prodpulse-api
+  strategy:
+    blueGreen:
+      activeService: prodpulse-api-active
+      previewService: prodpulse-api-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30
   template:
     metadata:
       labels:
@@ -32,6 +39,8 @@ spec:
           env:
             - name: KEY_VAULT_URL
               value: "https://kv-devsecops-dev-8dyzb1.vault.azure.net/"
+            - name: ROLLOUT_MODE
+              value: "blue-green-v1"
           resources:
             requests:
               cpu: "100m"
