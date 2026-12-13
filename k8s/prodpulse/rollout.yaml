@@ -39,7 +39,7 @@ spec:
           env:
             - name: KEY_VAULT_URL
               value: "https://kv-devsecops-dev-8dyzb1.vault.azure.net/"
-            - name: value: "test-promote-v1"
+            - name: ROLLOUT_MODE
               value: "blue-green-v2"
           resources:
             requests:
