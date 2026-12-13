@@ -1,6 +1,5 @@
 data "azurerm_client_config" "current" {}
 
-# Unique suffix from resource group ID so ACR and Key Vault stay globally unique
 resource "azurerm_resource_group" "main" {
   name     = "rg-${var.project}-${var.env}"
   location = var.location
@@ -44,7 +43,7 @@ resource "azurerm_container_registry" "main" {
   tags                = azurerm_resource_group.main.tags
 }
 
-# 3. Azure Key Vault (Entra RBAC enabled in azurerm v5)
+# 3. Azure Key Vault (Entra RBAC + Deny-by-default Network ACLs)
 resource "azurerm_key_vault" "main" {
   name                       = "kv-${var.project}-${var.env}-${random_string.suffix.result}"
   location                   = azurerm_resource_group.main.location
@@ -54,18 +53,35 @@ resource "azurerm_key_vault" "main" {
   rbac_authorization_enabled = true
   soft_delete_retention_days = 7
   purge_protection_enabled   = false
-  tags                       = azurerm_resource_group.main.tags
+
+  network_acls {
+    default_action = "Deny"
+    bypass         = "AzureServices"
+    ip_rules       = ["106.192.224.246/32"]
+  }
+
+  tags = azurerm_resource_group.main.tags
 }
 
-# 4. AKS Cluster with OIDC Issuer & Workload Identity enabled
+# 4. AKS Cluster with OIDC, Workload Identity, RBAC, Network Policy & API IP Allowlist
 resource "azurerm_kubernetes_cluster" "main" {
   name                = "aks-${var.project}-${var.env}"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   dns_prefix          = "aks-${var.project}-${var.env}"
 
-  oidc_issuer_enabled       = true
-  workload_identity_enabled = true
+  oidc_issuer_enabled               = true
+  workload_identity_enabled         = true
+  role_based_access_control_enabled = true
+
+  node_provisioning_profile {
+    mode               = "Manual"
+    default_node_pools = "Auto"
+  }
+
+  api_server_access_profile {
+    authorized_ip_ranges = ["106.192.224.246/32"]
+  }
 
   default_node_pool {
     name           = "systempool"
@@ -80,18 +96,14 @@ resource "azurerm_kubernetes_cluster" "main" {
 
   network_profile {
     network_plugin = "azure"
+    network_policy = "azure"
     service_cidr   = "10.21.0.0/16"
     dns_service_ip = "10.21.0.10"
   }
 
   tags = azurerm_resource_group.main.tags
-  node_provisioning_profile {
-    mode               = "Manual"
-    default_node_pools = "Auto"
-  }
 }
 
-# Allow AKS kubelet identity to pull images from ACR without imagePullSecrets
 resource "azurerm_role_assignment" "aks_acr_pull" {
   scope                = azurerm_container_registry.main.id
   role_definition_name = "AcrPull"
