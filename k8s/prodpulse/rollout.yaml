@@ -42,7 +42,7 @@ spec:
             - name: KEY_VAULT_URL
               value: "https://kv-devsecops-dev-8dyzb1.vault.azure.net/"
             - name: ROLLOUT_MODE
-              value: "canary-v2"
+              value: "canary-v1"
           resources:
             requests:
               cpu: "100m"
