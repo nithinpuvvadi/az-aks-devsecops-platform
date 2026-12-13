@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prodpulse-api
+  namespace: prodpulse
+  labels:
+    app: prodpulse-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prodpulse-api
+  template:
+    metadata:
+      labels:
+        app: prodpulse-api
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: prodpulse-api-sa
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prodpulse-api
+          image: acrdevsecopsdev8dyzb1.azurecr.io/prodpulse-api:c093e885272bb4c2938d62aa12e8191f94def8b2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: KEY_VAULT_URL
+              value: "https://kv-devsecops-dev-8dyzb1.vault.azure.net/"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
