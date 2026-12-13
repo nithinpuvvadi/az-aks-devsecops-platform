@@ -1,5 +1,5 @@
 # Stage 1: Build virtual environment and app deps
-FROM python:3.12-slim AS builder
+FROM python:3.13-slim AS builder
 
 WORKDIR /build
 RUN python -m venv /opt/venv
@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
     && pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: Minimal non-root runtime image with patched OS & Python packages
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
