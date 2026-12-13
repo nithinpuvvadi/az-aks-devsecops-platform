@@ -50,7 +50,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: "image"
-          image-ref: "docker-daemon:${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          image-ref: "${{ env.IMAGE_NAME }}:${{ github.sha }}"
           severity: "HIGH,CRITICAL"
           ignore-unfixed: true
           exit-code: "1"
