@@ -5,9 +5,10 @@ WORKDIR /build
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt .
+COPY app/requirements.txt /tmp/app-requirements.txt
 RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
-    && pip install --no-cache-dir -r requirements.txt
+    && pip install --no-cache-dir -r /tmp/app-requirements.txt \
+    && pip install --no-cache-dir --upgrade "msgpack>=1.2.3" "urllib3>=2.8.0"
 
 # Stage 2: Minimal non-root runtime image with patched OS & Python packages
 FROM python:3.13-slim AS runtime
@@ -27,7 +28,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /opt/venv /opt/venv
-COPY --chown=appuser:appgroup src/ ./src/
+COPY --chown=appuser:appgroup app/src/ ./src/
 
 USER 10001:10001
 EXPOSE 8080
