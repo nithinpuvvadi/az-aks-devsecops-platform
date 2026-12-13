@@ -46,12 +46,11 @@ jobs:
             -t "${IMAGE_NAME}:${{ github.sha }}" \
             -f app/Dockerfile \
             app
-
       - name: Scan built image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: "image"
-          input: "${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          image-ref: "docker-daemon:${{ env.IMAGE_NAME }}:${{ github.sha }}"
           severity: "HIGH,CRITICAL"
           ignore-unfixed: true
           exit-code: "1"
