@@ -12,11 +12,13 @@ spec:
     matchLabels:
       app: prodpulse-api
   strategy:
-    blueGreen:
-      activeService: prodpulse-api-active
-      previewService: prodpulse-api-preview
-      autoPromotionEnabled: false
-      scaleDownDelaySeconds: 30
+    canary:
+      steps:
+        - setWeight: 50
+        - pause: {}
+        - setWeight: 100
+        - pause:
+            duration: 20s
   template:
     metadata:
       labels:
@@ -40,7 +42,7 @@ spec:
             - name: KEY_VAULT_URL
               value: "https://kv-devsecops-dev-8dyzb1.vault.azure.net/"
             - name: ROLLOUT_MODE
-              value: "blue-green-v2"
+              value: "canary-v1"
           resources:
             requests:
               cpu: "100m"
