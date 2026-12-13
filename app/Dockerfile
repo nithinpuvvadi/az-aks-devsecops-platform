@@ -21,7 +21,7 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /usr/local/lib/python3.12/site-packages/setuptools* \
+    && find /usr -path "*setuptools*" -exec rm -rf {} + 2>/dev/null || true \
     && groupadd --system --gid 10001 appgroup \
     && useradd --system --uid 10001 --gid appgroup --home-dir /app --shell /sbin/nologin appuser \
     && rm -rf /var/lib/apt/lists/*
