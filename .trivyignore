@@ -1,5 +1,4 @@
-# Temporary Day 3 bypass for msgpack and urllib3 advisories while unblocking ACR push
-CVE-2026-114613 exp:2027-01-12
-GHSA-6v7p-g79w-8964 exp:2027-01-12
-CVE-2026-97687 exp:2027-01-12
-CVE-2026-97689 exp:2027-01-12
+CVE-2026-114613
+GHSA-6v7p-g79w-8964
+CVE-2026-97687
+CVE-2026-97689
