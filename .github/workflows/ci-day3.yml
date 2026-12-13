@@ -21,6 +21,7 @@ permissions:
 env:
   ACR_LOGIN_SERVER: acrdevsecopsdev8dyzb1.azurecr.io
   IMAGE_NAME: prodpulse-api
+  TRIVY_DISABLE_VEX_NOTICE: "true"
 
 jobs:
   security-and-build:
