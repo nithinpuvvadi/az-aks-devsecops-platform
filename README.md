@@ -26,3 +26,11 @@ Workload Namespace (`prodpulse`)
   ├── Identity: `prodpulse-api-sa` + Azure Workload Identity -> Azure Key Vault
   ├── Network: `prodpulse-api-netpol` (least-privilege ingress/egress NetworkPolicy)
   └── Services: `prodpulse-api-active` & `prodpulse-api-preview` (`/healthz`)
+
+---
+
+## Detailed Documentation
+
+* [Architecture & Deployment Flows](docs/architecture.md) — End-to-end CI/CD, GitOps sync, and Argo Rollouts canary workflow.
+* [Defense-in-Depth Security Controls](docs/security-controls.md) — OIDC, Azure Workload Identity, pod `securityContext`, RBAC audit, and `NetworkPolicy`.
+* [Operational Lessons & Break/Fix Runbook](docs/operations-and-runbook.md) — Single-node `maxPods` troubleshooting (`Too many pods`) and Day 7 self-healing verification.
