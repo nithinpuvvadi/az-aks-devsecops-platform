@@ -21,7 +21,7 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && find /usr -path "*setuptools*" -exec rm -rf {} + 2>/dev/null || true \
+    && find / \( -path /proc -o -path /sys -o -path /dev -o -path /opt/venv \) -prune -o -iname "*setuptools*" -exec rm -rf {} + 2>/dev/null || true \
     && groupadd --system --gid 10001 appgroup \
     && useradd --system --uid 10001 --gid appgroup --home-dir /app --shell /sbin/nologin appuser \
     && rm -rf /var/lib/apt/lists/*
