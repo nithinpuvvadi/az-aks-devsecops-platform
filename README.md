@@ -3,7 +3,7 @@
 End-to-end DevSecOps reference platform built on **Azure Kubernetes Service (AKS)** over a 7-day build cycle—combining Terraform infrastructure-as-code, OIDC-authenticated CI with Trivy vulnerability scanning, passwordless Azure Workload Identity + Key Vault secret access, GitOps progressive delivery with **Argo CD** and **Argo Rollouts**, Kubernetes security guardrails, and controlled break/fix resilience testing.
 
 ---
-
+[![Architecture diagram of nithinpuvvadi/az-aks-devsecops-platform](https://gitdiagram.com/nithinpuvvadi/az-aks-devsecops-platform/diagram.png)](https://gitdiagram.com/nithinpuvvadi/az-aks-devsecops-platform?utm_source=readme&utm_medium=picture)
 
 ## Architecture Overview
 
