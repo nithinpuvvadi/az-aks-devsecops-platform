@@ -1,0 +1,72 @@
+name: Day 3 CI - Trivy Security & ACR Push
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "terraform/**"
+      - ".github/workflows/ci-day3.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "terraform/**"
+      - ".github/workflows/ci-day3.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_LOGIN_SERVER: acrdevsecopsdev8dyzb1.azurecr.io
+  IMAGE_NAME: prodpulse-api
+
+jobs:
+  security-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy IaC misconfiguration scan on Terraform
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "config"
+          scan-ref: "terraform"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build container image
+        run: |
+          docker build \
+            -t "${IMAGE_NAME}:${{ github.sha }}" \
+            -f app/Dockerfile \
+            app
+
+      - name: Scan built image with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "image"
+          input: "${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Azure login via Microsoft Entra OIDC
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to ACR and push image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          az acr login --name acrdevsecopsdev8dyzb1
+          docker tag "${IMAGE_NAME}:${{ github.sha }}" "${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${{ github.sha }}"
+          docker push "${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${{ github.sha }}"
