@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prodpulse-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nithinpuvvadi/az-aks-devsecops-platform.git
+    targetRevision: main
+    path: k8s/prodpulse
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prodpulse
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
